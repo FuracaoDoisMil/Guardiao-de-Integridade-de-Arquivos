@@ -292,8 +292,14 @@ int verificar(std::string diretorio){
     <<"Arquivos Novos: "<<arquivosNovos<<"\n"
     <<"Arquivos Removidos: "<<arquivosRemovidos<<"\n\n"; 
 
+    if (referencias_existentes.empty())
+    {
+        std::cout<<"Arquivo de referencias está vazio!!!\n\n";
+        arquivo_log<<"Arquivo de referencias está vazio!!!\n\n";
+        return 0;
+    }
     
-    if (arquivosModificados > 0|| arquivosNovos > 0 || arquivosRemovidos > 0)
+    else if (arquivosModificados > 0|| arquivosNovos > 0 || arquivosRemovidos > 0)
     {
         std::cout<<"Alterações detectadas!!!\n\n";
         arquivo_log <<"Alterações detectadas!!!\n\n";
