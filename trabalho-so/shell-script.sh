@@ -1,25 +1,29 @@
+#!/bin/bash
+
+# Define a operação e o diretório padrão
 OPERACAO=${1:-"cadastrar"}
 DIRETORIO_ALVO=${2:-"./arquivos"}
 
+# Verifica se o diretório existe
 if [ ! -d "$DIRETORIO_ALVO" ]; then
-    echo "Erro: o diretório $DIRETORIO_ALVO não existe."
+    echo "Erro: o caminho informado não existe ou não é um diretório."
     exit 2
 fi
 
 case "$OPERACAO" in
+
     cadastrar)
-        echo "Iniciando a varredura no diretório: $DIRETORIO_ALVO"
+        echo "Iniciando o cadastro dos arquivos no diretório: $DIRETORIO_ALVO"
 
         ./guardiao cadastrar "$DIRETORIO_ALVO"
-
         codigo_de_saida=$?
 
         case "$codigo_de_saida" in
             0)
-                echo "Varredura concluída com sucesso."
+                echo "Cadastro concluído com sucesso."
                 ;;
             *)
-                echo "Erro: Ocorreu um problema na execução."
+                echo "Erro durante o cadastro."
                 exit 2
                 ;;
         esac
@@ -29,7 +33,6 @@ case "$OPERACAO" in
         echo "Iniciando verificação de integridade no diretório: $DIRETORIO_ALVO"
 
         ./guardiao verificar "$DIRETORIO_ALVO"
-
         codigo_de_saida=$?
 
         case "$codigo_de_saida" in
@@ -47,8 +50,26 @@ case "$OPERACAO" in
         esac
         ;;
 
+    identificar)
+        echo "Iniciando identificação de alterações no diretório: $DIRETORIO_ALVO"
+
+        ./guardiao identificar "$DIRETORIO_ALVO"
+        codigo_de_saida=$?
+
+        case "$codigo_de_saida" in
+            0)
+                echo "Identificação concluída com sucesso."
+                ;;
+            *)
+                echo "Erro durante a identificação."
+                exit 2
+                ;;
+        esac
+        ;;
+
     *)
-        echo "Operação inválida. Use: ./guardiao.sh <cadastrar|verificar> [diretorio]"
+        echo "Operação inválida."
+        echo "Utilize: ./guardiao.sh <cadastrar|verificar|identificar> [diretorio]"
         exit 2
         ;;
 esac
