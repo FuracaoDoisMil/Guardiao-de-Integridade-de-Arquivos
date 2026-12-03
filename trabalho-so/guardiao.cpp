@@ -10,14 +10,14 @@
 
 
 std::string calcularHash(std::string diretorio){
-    //abre o arquivo do diretorio informado em formato binario
+    
     std::ifstream arquivo(diretorio, std::ios::binary);
     if (!arquivo.is_open())
     {
         std::cout<<"O arquivo do diretorio: "<<diretorio<<" Não foi aberto com sucesso!\n";
         return "";
     }
-    //buffer de leitura
+    
     char buffer[4096];
     
     //cria a variavel para fazer o calculo de hash
@@ -26,7 +26,7 @@ std::string calcularHash(std::string diretorio){
     //inicia o calculo da hash definindo que vai usar o calculo sha256
     EVP_DigestInit_ex(contexto, EVP_sha256(), nullptr);
     
-    //lê o arquivo em 4096 em 4096 bytes até a leitura chegar a zero
+    
     while (arquivo.read(buffer, sizeof(buffer)) || arquivo.gcount() > 0)
     {
         //adiciona os dados lidos ao calculo da hash
@@ -47,7 +47,7 @@ std::string calcularHash(std::string diretorio){
 
     std::stringstream resultado;
 
-    //laço para converter os caracteres de binario pra hexadecimal
+    
     for (int i = 0; i < tamanhoHash; i++)
     {
         resultado << std::hex << std::setw(2) << std::setfill('0') << (int)hash[i];
@@ -58,7 +58,7 @@ std::string calcularHash(std::string diretorio){
 }
 
 std::ofstream gerarLog(std::string operacao, std::string diretorio) {
-    //cria a pasta logs
+    
     std::filesystem::create_directories("logs");
     
     
@@ -66,11 +66,10 @@ std::ofstream gerarLog(std::string operacao, std::string diretorio) {
     int contador = 0;
     std::string caminho;
 
-    //cria o arquivo log
+    
     std::ofstream arquivo_log;
     
-    //laço responsavel para criar o log com seu respectivel numero, exemplo:
-    //se já existir log1.txt e cria o log2.txt e por assim vai 
+     
     while (true) {
         if (contador == 0) {
             caminho = "logs/log.txt";
@@ -91,7 +90,7 @@ std::ofstream gerarLog(std::string operacao, std::string diretorio) {
         return arquivo_log;
     }
 
-    //variaveis responsaveis por pegar a data e hora 
+     
     std::time_t agora = std::time(nullptr);
     std::tm* data_hora = std::localtime(&agora);
 
@@ -272,12 +271,12 @@ int verificar(std::string diretorio){
 int identificarAlteracoes(std::string diretorio){
     std::unordered_map<std::string, std::string> tabela_hash;
     
-    //variavel responsavel por preencher o arquivo de log
+    
     auto arquivo_log = gerarLog("Identificar Alterações", diretorio);
 
     std::ifstream arquivo_referencia("referencias.txt");
     
-    //verifica se o arquivo "referencias.txt" foi criado
+    
     if (!arquivo_referencia.is_open())
     {
         std::cout<<"Erro ao abrir o arquivo referencias.txt\n"<< "Encerrando o programa!!!\n\n";
@@ -286,18 +285,18 @@ int identificarAlteracoes(std::string diretorio){
     }
 
     
-    //Esse laço é responsavel por abrir todos os arquivos do diretorio informado recursivamente
+    
     for (const auto &arquivo : std::filesystem::recursive_directory_iterator(diretorio))
     {
         if (arquivo.is_regular_file())
         {
-            //pega o caminho completo do arquivo
+            
             std::string caminho = std::filesystem::absolute(arquivo.path()).string();
 
-            //faz o calculo da hash
+            
             std::string hash = calcularHash(arquivo.path().string());
 
-            //se a hash não foi calculada, ele passa para o proximo item e não cadastra o que deu errado
+            
             if (hash.empty())
             {
                 std::cout<<"Erro ao calcular a hash, do caminho: " <<caminho<<"\n\n";
@@ -305,14 +304,14 @@ int identificarAlteracoes(std::string diretorio){
                 continue;
             }
             
-            //guarda o nome do arquivo e sua hash dentro da tabela hash 
+             
             tabela_hash[caminho] = hash;
             
         }
         
     }
 
-    //tabela hash auxiliar que vai receber os itens já cadastrados de "referencias.txt"
+    
     std::unordered_map<std::string, std::string> referencias_existentes;
 
     std::string caminho;
@@ -321,21 +320,21 @@ int identificarAlteracoes(std::string diretorio){
 
     if (arquivo_referencia.peek() != std::ifstream::traits_type::eof())
     {
-        //esse laço lê todas as palavras do arquivo e escreve nas variaveis caminho e hash
+        
         while (arquivo_referencia >> std::quoted(caminho) >> hash)
         {
-            //armazena os itens nessa tabela hash auxiliar
+            
             referencias_existentes[caminho] = hash;
 
         }
 
-        //percorre todos os arquivos atuais dentro da tabela hash
+        
         for (const auto &par : referencias_existentes)
         {
-            //verifica se os arquivo já cadastrados em "referencias.txt" foram removidos 
+             
             if(tabela_hash.find(par.first) != tabela_hash.end()){
 
-                //verifica se a hash do arquivo atual está diferente da hash original de "referencias.txt"
+                
                 if (tabela_hash[par.first] != par.second)
                 {
                     std::cout<<"O arquivo: "<<par.first<<" foi modificado\n"<<
@@ -373,7 +372,7 @@ int identificarAlteracoes(std::string diretorio){
         arquivo_log<<"O arquivo 'referencias.txt' não tem nenhum conteudo cadastrado!\n\n";
     }
     
-    //esse laço verifica se o arquivo foi criado recentemente
+    
     for (const auto & par : tabela_hash)
     {
         if (referencias_existentes.find(par.first) == referencias_existentes.end())
