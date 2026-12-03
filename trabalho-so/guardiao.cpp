@@ -108,77 +108,53 @@ std::ofstream gerarLog(std::string operacao, std::string diretorio) {
 
 
 int cadastrar(std::string diretorio){
-    //cria a tabela hash
     std::unordered_map<std::string, std::string> tabela_hash;
-
-    //abre o arquivo "referencias.txt"
     std::ifstream arquivo_referencia("referencias.txt");
     if (!arquivo_referencia.is_open())
     {
-        //se o arquivo não existir, ele é criado
         std::ofstream criar_arquivo("referencias.txt");
-        
-        //depois que ele foi criado, ele é fechado para escrita e aberto para leitura
         criar_arquivo.close();
         arquivo_referencia.open("referencias.txt");
     }
     
-
-    //Esse laço é responsavel por abrir todos os arquivos do diretorio informado recursivamente
     for (const auto &arquivo : std::filesystem::recursive_directory_iterator(diretorio))
     {
         if (arquivo.is_regular_file())
         {
-            //pega o caminho completo do arquivo
             std::string caminho = std::filesystem::absolute(arquivo.path()).string();
-
-            //faz o calculo da hash
             std::string hash = calcularHash(arquivo.path().string());
-
-            //se a hash não foi calculada, ele passa para o proximo item e não cadastra o que deu errado
             if (hash.empty())
             {
                 std::cout<<"Erro ao calcular a hash, do caminho: " <<caminho<<"\n\n";
                 continue;
             }
             
-            //guarda o nome do arquivo e sua hash dentro da tabela hash 
             tabela_hash[caminho] = hash;
             
         }
         
     }
     
-    //tabela hash auxiliar que vai receber os itens já cadastrados de "referencias.txt"
     std::unordered_map<std::string, std::string> referencias_existentes;
 
     std::string caminho;
     std::string hash;
 
-    //esse laço lê todas as palavras do arquivo e escreve nas variaveis caminho e hash
     while (arquivo_referencia >> std::quoted(caminho) >> hash)
     {
-        //armazena os itens nessa tabela auxiliar
         referencias_existentes[caminho] = hash;
-
     }
     
     std::ofstream escrever_arquivo_referencias("referencias.txt", std::ios::app);
-
-    //laço para percorrer a tabela hash
     for (const auto &par : tabela_hash)
     {
-        //verifica se o nome do arquivo já está cadastrado em "referencias.txt"
         if (referencias_existentes.find(par.first) == referencias_existentes.end())
         {
-            //se não estiver cadastrado ele insere no arquivo "referencias.txt"
             escrever_arquivo_referencias << std::quoted(par.first) <<" "<< par.second << "\n";
-
             std::cout<<"O arquivo: "<<par.first<<"\n"<<"Com a HASH: "<<par.second<<"\n"<<"Foi cadastrada com sucesso!!\n\n";
         }
         else
         {
-            //se ele já estiver cadastrado ele não cadastra novamente para não gerar duplicidade 
             std::cout<<"O arquivo: "<<par.first<<"\n"<<"Com a HASH: "<<par.second<<"\n"<<"Já foi cadastrada!\n\n";
         }
         
@@ -187,15 +163,11 @@ int cadastrar(std::string diretorio){
 }
 
 int verificar(std::string diretorio){
-    
     std::unordered_map<std::string, std::string> tabela_hash;
-
-    //variavel responsavel por preencher o arquivo de log
     auto arquivo_log = gerarLog("Verificar Integridade", diretorio);
 
     std::ifstream arquivo_referencia("referencias.txt");
     
-    //verifica se o arquivo "referencias.txt" foi criado
     if (!arquivo_referencia.is_open())
     {
         std::cout<<"Erro ao abrir o arquivo referencias.txt\n\n";
@@ -209,18 +181,12 @@ int verificar(std::string diretorio){
     int arquivosNovos = 0;
     int arquivosRemovidos = 0;    
     
-    //Esse laço é responsavel por abrir todos os arquivos do diretorio informado recursivamente
     for (const auto &arquivo : std::filesystem::recursive_directory_iterator(diretorio))
     {
         if (arquivo.is_regular_file())
         {
-            //pega o caminho completo do arquivo
             std::string caminho = std::filesystem::absolute(arquivo.path()).string();
-
-            //faz o calculo da hash
             std::string hash = calcularHash(arquivo.path().string());
-
-            //se a hash não foi calculada, ele passa para o proximo item e não cadastra o que deu errado
             if (hash.empty())
             {
                 std::cout<<"Erro ao calcular a hash, do caminho: " <<caminho<<"\n\n";
@@ -228,35 +194,26 @@ int verificar(std::string diretorio){
                 continue;
             }
             
-            //guarda o nome do arquivo e sua hash dentro da tabela hash 
             tabela_hash[caminho] = hash;
             arquivosAnalisados++;        
         }
         
     }
 
-    //tabela hash auxiliar que vai receber os itens já cadastrados de "referencias.txt"
     std::unordered_map<std::string, std::string> referencias_existentes;
 
     std::string caminho;
     std::string hash;
 
-    //esse laço lê todas as palavras do arquivo e escreve nas variaveis caminho e hash
     while (arquivo_referencia >> std::quoted(caminho) >> hash)
     {
-        //armazena os itens nessa tabela hash auxiliar
         referencias_existentes[caminho] = hash;
-
     }
 
-
-    //percorre todos os arquivos atuais dentro da tabela hash
     for (const auto &par : referencias_existentes)
     {
-        //verifica se o arquivo de referencias não foi removido
         if (tabela_hash.find(par.first) != tabela_hash.end())
         {
-            //verifica se o arquivo de referencias foi modificado
             if (tabela_hash[par.first] != par.second)
             {
                 arquivosModificados++;
@@ -272,7 +229,6 @@ int verificar(std::string diretorio){
 
     for (const auto &par : tabela_hash)
     {
-        //verifica se o arquivo não está em referencias, logo foi criado recentemente
         if (referencias_existentes.find(par.first) == referencias_existentes.end())
         {
             arquivosNovos++;
@@ -443,7 +399,6 @@ int main(int argc, char *argv[]){
     
     std::string operacao = argv[1];
     std::string diretorio = argv[2];
-    //verifica se o diretorio existe
     
     if (!std::filesystem::exists(diretorio) || !std::filesystem::is_directory(diretorio))
     {
