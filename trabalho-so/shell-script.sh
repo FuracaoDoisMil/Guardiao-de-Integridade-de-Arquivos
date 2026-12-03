@@ -1,10 +1,8 @@
 #!/bin/bash
 
-# Define a operação e o diretório padrão
 OPERACAO=${1:-"cadastrar"}
 DIRETORIO_ALVO=${2:-"./arquivos"}
 
-# Verifica se o diretório existe
 if [ ! -d "$DIRETORIO_ALVO" ]; then
     echo "Erro: o caminho informado não existe ou não é um diretório."
     exit 2
