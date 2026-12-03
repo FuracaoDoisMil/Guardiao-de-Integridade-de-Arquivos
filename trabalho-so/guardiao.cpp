@@ -121,7 +121,7 @@ int cadastrar(std::string diretorio){
         if (arquivo.is_regular_file())
         {
             std::string caminho = std::filesystem::absolute(arquivo.path()).string();
-            std::string hash = calcularHash(arquivo.path().string());
+            std::string hash = calcularHash(caminho);
             if (hash.empty())
             {
                 std::cout<<"Erro ao calcular a hash, do caminho: " <<caminho<<"\n\n";
@@ -185,7 +185,7 @@ int verificar(std::string diretorio){
         if (arquivo.is_regular_file())
         {
             std::string caminho = std::filesystem::absolute(arquivo.path()).string();
-            std::string hash = calcularHash(arquivo.path().string());
+            std::string hash = calcularHash(caminho);
             if (hash.empty())
             {
                 std::cout<<"Erro ao calcular a hash, do caminho: " <<caminho<<"\n\n";
@@ -294,7 +294,7 @@ int identificarAlteracoes(std::string diretorio){
             std::string caminho = std::filesystem::absolute(arquivo.path()).string();
 
             
-            std::string hash = calcularHash(arquivo.path().string());
+            std::string hash = calcularHash(caminho);
 
             
             if (hash.empty())
